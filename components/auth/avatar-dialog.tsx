@@ -26,7 +26,7 @@ export function AvatarDialog({ setAvatar, isDialogOpen, setDialogOpen }: AvatarD
                     setDialogOpen(false);
                   }}
                 >
-                  <AvatarImage src={a} alt="@shadcn" />
+                  <AvatarImage src={a} alt={`Avatar ${i + 1}`} />
                   <AvatarFallback>CN</AvatarFallback>
                 </Avatar>
               </div>
