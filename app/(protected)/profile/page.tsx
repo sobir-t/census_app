@@ -5,7 +5,6 @@
 import { getAuthUser } from "@/actions/actionsAuth";
 // import { auth } from "@/auth";
 import { ProfileForm } from "@/components/auth/profile-form";
-import PageHeader from "@/components/page-title";
 import { AuthUser } from "@/types/types";
 import { useEffect, useState } from "react";
 
@@ -19,7 +18,11 @@ export default function ProfilePage() {
   }, []);
   return (
     <>
-      <PageHeader title="Profile" />
+      <header className="bg-white shadow-sm">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900">Profile</h1>
+        </div>
+      </header>
       <main>
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{authUser ? <ProfileForm authUser={authUser} /> : <p>Loading . . .</p>}</div>
       </main>

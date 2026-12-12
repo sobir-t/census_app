@@ -1,4 +1,4 @@
-import { deleteRecordById } from "@/actions/actionsRecord";
+import { deleteRecordById } from '@/actions/actionsRecord';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -9,12 +9,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { Dispatch, SetStateAction, useState } from "react";
-import { FormError } from "@/components/form-error";
-import { FormSuccess } from "@/components/form-success";
-import { RecordWithRelationship } from "@/types/types";
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Dispatch, SetStateAction, useState } from 'react';
+import { FormError } from '@/components/form-error';
+import { FormSuccess } from '@/components/form-success';
+import { RecordWithRelationship } from '@/types/types';
 
 interface DeleteRecordAlertDialogProps {
   recordWithRelationship: RecordWithRelationship;
@@ -29,10 +29,10 @@ export function DeleteRecordAlertDialog({
   const [success, setSuccess] = useState<string | undefined>(undefined);
 
   const recordDeleteHandler = () => {
-    if (recordWithRelationship.relative?.relationship == "SELF") {
+    if (recordWithRelationship.relative?.relationship == 'SELF') {
       setSuccess(undefined);
       setError(
-        "Deleting SELF record is prohibited. You can only edit SELF record.",
+        'Deleting SELF record is prohibited. You can only edit SELF record.',
       );
     } else
       deleteRecordById(recordWithRelationship.record.id).then((data) => {
@@ -50,10 +50,9 @@ export function DeleteRecordAlertDialog({
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button
-          variant="link"
-          name="delete-record-button btn"
-          type="button"
-          size="icon"
+          variant='link'
+          name='delete-record-button btn'
+          type='button'
           onClick={() => {
             setEditRecordDialogOpen(true);
           }}
@@ -73,9 +72,9 @@ export function DeleteRecordAlertDialog({
         <FormError message={error} />
         <FormSuccess message={success} />
         <AlertDialogFooter>
-          <AlertDialogCancel>{success ? "OK" : "Cancel"}</AlertDialogCancel>
+          <AlertDialogCancel>{success ? 'OK' : 'Cancel'}</AlertDialogCancel>
           <Button
-            variant="destructive"
+            variant='destructive'
             disabled={success != undefined}
             onClick={recordDeleteHandler}
           >

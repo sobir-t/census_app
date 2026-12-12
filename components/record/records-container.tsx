@@ -16,18 +16,19 @@ export default function RecordsContainer({ authUser }: RecordsContainerProps) {
 
   useEffect(() => {
     if (!editRecordDialogOpen) {
-      setLoading(true);
+      let active = true;
       getRecordsWithRelativesInfoUnderUserId(parseInt(authUser.id as string))
         .then((data) => {
-          if (data.recordsWithRelationship) {
-            setRecordsWithRelationship(data.recordsWithRelationship);
+          if (active) {
+            setRecordsWithRelationship(data.recordsWithRelationship ?? []);
           }
         })
         .finally(() => {
-          setLoading(false);
+          if (active) setLoading(false);
         });
+      return () => { active = false; };
     }
-  }, [editRecordDialogOpen]);
+  }, [editRecordDialogOpen, authUser.id]);
 
   return (
     <div className={"records-container w-full mt-4 grid sm:grid-cols-12 gap-2"}>

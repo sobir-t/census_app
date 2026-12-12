@@ -30,7 +30,7 @@ export const getHouseholdByUserId = async (
   if (!authUser) return { error: "your session expired. please log in", code: 401 };
 
   if (parseInt(authUser.id as string) != userId && authUser.role !== "ADMIN")
-    return { error: "You don't have permission to ged someone's household", code: 401 };
+    return { error: "You don't have permission to get someone's household", code: 401 };
 
   const user: User | null = await dbGetUserById(userId);
   if (!user) return { error: `User by id '${userId}' doesn't exist.`, code: 404 };
@@ -55,7 +55,7 @@ export const getHouseholdByUserEmail = async (
   const authUser: AuthUser | null = await getAuthUser();
   if (!authUser) return { error: "your session expired. please log in", code: 401 };
 
-  if (authUser.email != email && authUser.role !== "ADMIN") return { error: "You don't have permission to ged someone's household", code: 401 };
+  if (authUser.email != email && authUser.role !== "ADMIN") return { error: "You don't have permission to get someone's household", code: 401 };
 
   const user: User | null = await dbGetUserByEmail(email);
   if (!user) return { error: `User with email '${email}' doesn't exist.`, code: 404 };

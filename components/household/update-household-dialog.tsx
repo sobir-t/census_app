@@ -4,28 +4,16 @@ import React, { useState, useTransition } from "react";
 import { Dispatch, SetStateAction } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { HOME_TYPE, HouseholdSchema, OWNERSHIP, STATE } from "@/schemas";
+import { HOME_TYPE, HouseholdSchema, OWNERSHIP, STATES } from "@/schemas";
 import { z } from "zod";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { FormSuccess } from "@/components/form-success";
 import { FormError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Household } from "@prisma/client";
 import { Select } from "@radix-ui/react-select";
-import {
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { saveHousehold, updateHousehold } from "@/actions/actionsHousehold";
 import {
   Dialog,
@@ -47,20 +35,14 @@ interface UpdateAddressDialogProps {
   authUser: AuthUser;
 }
 
-export default function UpdateHouseholdDialog({
-  authUser,
-  household,
-  setEditHouseholdOpen,
-}: UpdateAddressDialogProps) {
+export default function UpdateHouseholdDialog({ authUser, household, setEditHouseholdOpen }: UpdateAddressDialogProps) {
   const [error, setError] = useState<string | undefined>(undefined);
   const [success, setSuccess] = useState<string | undefined>(undefined);
   const [isPending, startTransition] = useTransition();
   const lienholderId: number | null = household?.lienholderId || null;
   // newLienholderId will be in applied only after form submission
   // otherwise old lienholderId will be displayed in case user cancels
-  const [newLienholderId, setNewLienholderId] = useState<number | null>(
-    lienholderId,
-  );
+  const [newLienholderId, setNewLienholderId] = useState<number | null>(lienholderId);
 
   const form = useForm<z.infer<typeof HouseholdSchema>>({
     resolver: zodResolver(HouseholdSchema),
@@ -84,14 +66,14 @@ export default function UpdateHouseholdDialog({
       values.lienholderId = newLienholderId || null;
       console.log(values);
       if (!household)
-        saveHousehold(values).then(data => {
+        saveHousehold(values).then((data) => {
           if (data.error) setError(data.error);
           else {
             setSuccess(data.success);
           }
         });
       else
-        updateHousehold({ id: household.id, ...values }).then(data => {
+        updateHousehold({ id: household.id, ...values }).then((data) => {
           if (data.error) setError(data.error);
           else {
             setSuccess(data.success);
@@ -117,40 +99,24 @@ export default function UpdateHouseholdDialog({
         <DialogHeader>
           <DialogTitle>Update your household</DialogTitle>
         </DialogHeader>
-        <DialogDescription>
-          Your household information will be attached to every member in your
-          household.
-        </DialogDescription>
+        <DialogDescription>Your household information will be attached to every member in your household.</DialogDescription>
         <Form {...form}>
-          <form
-            name="register-form"
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-6"
-          >
+          <form name="register-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-12 gap-2">
               <FormField
                 control={form.control}
                 name="homeType"
                 render={({ field }) => (
-                  <FormItem
-                    id="homeType"
-                    className="col-span-6 SingleSelectDropdown"
-                  >
+                  <FormItem id="homeType" className="col-span-6">
                     <FormLabel>Home type</FormLabel>
-                    <Select
-                      {...field}
-                      disabled={isPending}
-                      onValueChange={field.onChange}
-                    >
+                    <Select {...field} disabled={isPending} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue
-                            defaultValue={household?.homeType || "jhbjhb"}
-                          />
+                          <SelectValue defaultValue={household?.homeType || "jhbjhb"} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {HOME_TYPE.map(type => (
+                        {HOME_TYPE.map((type) => (
                           <SelectItem key={type} value={type}>
                             {type}
                           </SelectItem>
@@ -165,23 +131,16 @@ export default function UpdateHouseholdDialog({
                 control={form.control}
                 name="ownership"
                 render={({ field }) => (
-                  <FormItem
-                    id="ownership"
-                    className="col-span-6 SingleSelectDropdown"
-                  >
+                  <FormItem id="ownership" className="col-span-6">
                     <FormLabel>Ownership</FormLabel>
-                    <Select
-                      {...field}
-                      disabled={isPending}
-                      onValueChange={field.onChange}
-                    >
+                    <Select {...field} disabled={isPending} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue defaultValue={household?.ownership} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {OWNERSHIP.map(option => (
+                        {OWNERSHIP.map((option) => (
                           <SelectItem key={option} value={option}>
                             {option}
                           </SelectItem>
@@ -192,11 +151,7 @@ export default function UpdateHouseholdDialog({
                   </FormItem>
                 )}
               ></FormField>
-              <LienholderForm
-                lienholderId={lienholderId}
-                newLienholderId={newLienholderId}
-                setNewLienholderId={setNewLienholderId}
-              />
+              <LienholderForm lienholderId={lienholderId} newLienholderId={newLienholderId} setNewLienholderId={setNewLienholderId} />
               <FormField
                 control={form.control}
                 name="address1"
@@ -204,12 +159,7 @@ export default function UpdateHouseholdDialog({
                   <FormItem className="col-span-12">
                     <FormLabel>Address line 1</FormLabel>
                     <FormControl>
-                      <Input
-                        id="address1"
-                        {...field}
-                        disabled={isPending}
-                        placeholder="Street address"
-                      ></Input>
+                      <Input id="address1" {...field} disabled={isPending} placeholder="Street address"></Input>
                     </FormControl>
                     <FormMessage></FormMessage>
                   </FormItem>
@@ -222,12 +172,7 @@ export default function UpdateHouseholdDialog({
                   <FormItem className="col-span-12">
                     <FormLabel>Address line 2</FormLabel>
                     <FormControl>
-                      <Input
-                        id="address2"
-                        {...field}
-                        disabled={isPending}
-                        placeholder="Apartment, Suite, Floor"
-                      ></Input>
+                      <Input id="address2" {...field} disabled={isPending} placeholder="Apartment, Suite, Floor"></Input>
                     </FormControl>
                     <FormMessage></FormMessage>
                   </FormItem>
@@ -240,12 +185,7 @@ export default function UpdateHouseholdDialog({
                   <FormItem className="col-span-6">
                     <FormLabel>City</FormLabel>
                     <FormControl>
-                      <Input
-                        id="city"
-                        {...field}
-                        disabled={isPending}
-                        placeholder="City, Town, Borrow"
-                      ></Input>
+                      <Input id="city" {...field} disabled={isPending} placeholder="City, Town, Borrow"></Input>
                     </FormControl>
                     <FormMessage></FormMessage>
                   </FormItem>
@@ -255,23 +195,16 @@ export default function UpdateHouseholdDialog({
                 control={form.control}
                 name="state"
                 render={({ field }) => (
-                  <FormItem
-                    id="state"
-                    className="col-span-3 SingleSelectDropdown"
-                  >
+                  <FormItem id="state" className="col-span-3">
                     <FormLabel>State</FormLabel>
-                    <Select
-                      {...field}
-                      disabled={isPending}
-                      onValueChange={field.onChange}
-                    >
+                    <Select {...field} disabled={isPending} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {STATE.map(state => (
+                        {STATES.map((state) => (
                           <SelectItem key={state} value={state}>
                             {state}
                           </SelectItem>
@@ -315,13 +248,7 @@ export default function UpdateHouseholdDialog({
                     {success ? "OK" : "Cancel"}
                   </Button>
                 </DialogClose>
-                <Button
-                  variant="secondary"
-                  name="password-update-button btn"
-                  type="submit"
-                  className="w-full flex ml-5"
-                  disabled={isPending}
-                >
+                <Button variant="secondary" name="password-update-button btn" type="submit" className="w-full flex ml-5" disabled={isPending}>
                   Update
                 </Button>
               </div>
