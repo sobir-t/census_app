@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import React, { useState, useTransition } from "react";
-import { Dispatch, SetStateAction } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import React, { useState, useTransition } from 'react';
+import { Dispatch, SetStateAction } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import {
   HISPANIC,
   OTHER_STAY,
   RACE,
   RecordWithRelationshipSchema,
   RELATIONSHIP,
-} from "@/schemas";
-import { z } from "zod";
+} from '@/schemas';
+import { z } from 'zod';
 import {
   Form,
   FormControl,
@@ -19,18 +19,18 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { FormSuccess } from "@/components/form-success";
-import { FormError } from "@/components/form-error";
-import { Button } from "@/components/ui/button";
-import { Select } from "@radix-ui/react-select";
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { FormSuccess } from '@/components/form-success';
+import { FormError } from '@/components/form-error';
+import { Button } from '@/components/ui/button';
+import { Select } from '@radix-ui/react-select';
 import {
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from '@/components/ui/select';
 import {
   Dialog,
   DialogClose,
@@ -40,21 +40,22 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
-import { cn } from "@/lib/utils";
-import { format } from "date-fns";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+} from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import {
   saveRecordWithRelationship,
   updateRecordWithRelationship,
-} from "@/actions/actionsRecord";
-import { AuthUser, RecordWithRelationship } from "@/types/types";
+} from '@/actions/actionsRecord';
+import { AuthUser, RecordWithRelationship } from '@/types/types';
+import { CalendarIcon } from 'lucide-react';
 
 interface UpdateRecordDialogProps {
   authUser: AuthUser;
@@ -70,10 +71,10 @@ export default function UpdateRecordDialog({
   const [error, setError] = useState<string | undefined>(undefined);
   const [success, setSuccess] = useState<string | undefined>(undefined);
   const [hispanicOtherDisabled, setHispanicOtherDisabled] = useState<boolean>(
-    recordWithRelationship?.record?.hispanic != "OTHER",
+    recordWithRelationship?.record?.hispanic != 'OTHER'
   );
   const [raceOtherDisabled, setRaceOtherDisabled] = useState<boolean>(
-    recordWithRelationship?.record?.race != "OTHER",
+    recordWithRelationship?.record?.race != 'OTHER'
   );
 
   const [isPending, startTransition] = useTransition();
@@ -83,18 +84,18 @@ export default function UpdateRecordDialog({
     defaultValues: {
       userId: parseInt(authUser.id as string),
       relationship: recordWithRelationship?.relative?.relationship,
-      firstName: recordWithRelationship?.record?.firstName || "",
-      lastName: recordWithRelationship?.record?.lastName || "",
+      firstName: recordWithRelationship?.record?.firstName || '',
+      lastName: recordWithRelationship?.record?.lastName || '',
       dob: recordWithRelationship?.record?.dob
-        ? format(recordWithRelationship.record.dob, "MM/dd/yyyy")
+        ? format(recordWithRelationship.record.dob, 'MM/dd/yyyy')
         : undefined,
-      gender: recordWithRelationship?.record?.gender || "",
+      gender: recordWithRelationship?.record?.gender || '',
       telephone: recordWithRelationship?.record?.telephone || undefined,
-      hispanic: recordWithRelationship?.record?.hispanic || "",
-      hispanicOther: recordWithRelationship?.record?.hispanicOther || "",
-      race: recordWithRelationship?.record?.race || "",
-      raceOther: recordWithRelationship?.record?.raceOther || "",
-      otherStay: recordWithRelationship?.record?.otherStay || "",
+      hispanic: recordWithRelationship?.record?.hispanic || '',
+      hispanicOther: recordWithRelationship?.record?.hispanicOther || '',
+      race: recordWithRelationship?.record?.race || '',
+      raceOther: recordWithRelationship?.record?.raceOther || '',
+      otherStay: recordWithRelationship?.record?.otherStay || '',
     },
   });
 
@@ -125,35 +126,44 @@ export default function UpdateRecordDialog({
   };
 
   const hispanicHandler = (e: string) => {
-    setHispanicOtherDisabled(e != "OTHER");
-    if (e != "OTHER") form.setValue("hispanicOther", "");
+    setHispanicOtherDisabled(e != 'OTHER');
+    if (e != 'OTHER') form.setValue('hispanicOther', '');
   };
 
   const raceHandler = (e: string) => {
-    setRaceOtherDisabled(e != "OTHER");
-    if (e != "OTHER") form.setValue("raceOther", "");
+    setRaceOtherDisabled(e != 'OTHER');
+    if (e != 'OTHER') form.setValue('raceOther', '');
   };
+
+  const [dobPickerOpen, setDobPickerOpen] = React.useState(false);
+  const [date, setDate] = React.useState<Date | undefined>(
+    form.getValues('dob')
+      ? new Date(form.getValues('dob') as string)
+      : new Date()
+  );
+  const [month, setMonth] = React.useState<Date | undefined>(date);
 
   return (
     <Dialog>
       <DialogTrigger asChild>
         <Button
-          variant="link"
-          name="edit-record-button btn"
-          type="button"
+          variant='link'
+          name='edit-record-button btn'
+          type='button'
+          // size='tight'
           onClick={() => {
             setEditRecordDialogOpen(true);
           }}
         >
-          {recordWithRelationship ? "Edit" : "Add record"}
+          {recordWithRelationship ? 'Edit' : 'Add record'}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className='sm:max-w-[425px]'>
         <DialogHeader>
           <DialogTitle>
             {recordWithRelationship
               ? "Update existing person's data"
-              : "Add new person to your household"}
+              : 'Add new person to your household'}
           </DialogTitle>
           <DialogDescription>
             Any updates will be saved under your household.
@@ -161,16 +171,16 @@ export default function UpdateRecordDialog({
         </DialogHeader>
         <Form {...form}>
           <form
-            name="register-form"
+            name='register-form'
             onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-4"
+            className='space-y-4'
           >
-            <div className="grid sm:grid-cols-12 gap-2">
+            <div className='grid sm:grid-cols-12 gap-2'>
               <FormField
                 control={form.control}
-                name="relationship"
+                name='relationship'
                 render={({ field }) => (
-                  <FormItem id="relationship" className="sm:col-span-12">
+                  <FormItem id='relationship' className='sm:col-span-12'>
                     <FormLabel>Relationship</FormLabel>
                     <Select
                       {...field}
@@ -198,16 +208,16 @@ export default function UpdateRecordDialog({
               ></FormField>
               <FormField
                 control={form.control}
-                name="firstName"
+                name='firstName'
                 render={({ field }) => (
-                  <FormItem className="sm:col-span-6">
+                  <FormItem className='sm:col-span-6'>
                     <FormLabel>First name</FormLabel>
                     <FormControl>
                       <Input
-                        id="firstName"
+                        id='firstName'
                         {...field}
                         disabled={isPending}
-                        placeholder="required"
+                        placeholder='required'
                       ></Input>
                     </FormControl>
                     <FormMessage></FormMessage>
@@ -216,16 +226,16 @@ export default function UpdateRecordDialog({
               />
               <FormField
                 control={form.control}
-                name="lastName"
+                name='lastName'
                 render={({ field }) => (
-                  <FormItem className="sm:col-span-6">
+                  <FormItem className='sm:col-span-6'>
                     <FormLabel>Last name</FormLabel>
                     <FormControl>
                       <Input
-                        id="lastName"
+                        id='lastName'
                         {...field}
                         disabled={isPending}
-                        placeholder="required"
+                        placeholder='required'
                       ></Input>
                     </FormControl>
                     <FormMessage></FormMessage>
@@ -234,39 +244,49 @@ export default function UpdateRecordDialog({
               />
               <FormField
                 control={form.control}
-                name="dob"
+                name='dob'
                 render={({ field }) => (
-                  <FormItem className="sm:col-span-6">
+                  <FormItem className='sm:col-span-6'>
                     <FormLabel>Date of birth</FormLabel>
-                    <Popover>
-                      <PopoverTrigger>
+                    <Popover
+                      open={dobPickerOpen}
+                      onOpenChange={setDobPickerOpen}
+                    >
+                      <PopoverTrigger asChild>
                         <FormControl>
                           <Input
-                            className={cn("pl-3 text-left font-normal")}
-                            placeholder={"Pick a date"}
-                            value={field.value || ""}
+                            className={cn('pl-3 text-left font-normal')}
+                            placeholder='Pick a date'
+                            value={field.value ?? undefined}
                             onChange={field.onChange}
+                            disabled={isPending}
                           ></Input>
-                          {/* <Button variant={"outline"} className={cn("w-64 pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                             {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
-                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            {" "}
-                          </Button> */}
                         </FormControl>
                       </PopoverTrigger>
-                      <PopoverContent className="w-500 p-0" align="start">
+                      <PopoverContent
+                        className='w-auto overflow-hidden p-0'
+                        align='start'
+                        alignOffset={-8}
+                        sideOffset={10}
+                      >
                         <Calendar
-                          mode="single"
-                          selected={new Date(field.value) || Date.now()}
+                          classNames={{
+                            day_button: 'size-7',
+                            button_previous: 'size-8 p-2',
+                            button_next: 'size-8 p-2',
+                          }}
+                          mode='single'
+                          selected={date}
+                          captionLayout='dropdown'
+                          month={month}
+                          onMonthChange={setMonth}
                           onSelect={(date) => {
-                            field.onChange(format(date as Date, "MM/dd/yyyy"));
+                            field.onChange(format(date as Date, 'MM/dd/yyyy'));
+                            setDobPickerOpen(false);
                           }}
                           disabled={(date) =>
-                            date > new Date() || date < new Date("1900-01-01")
+                            date > new Date() || date < new Date('1900-01-01')
                           }
-                          captionLayout="dropdown"
-                          fromMonth={new Date(1900, 1)}
-                          toMonth={new Date()}
                         />
                       </PopoverContent>
                     </Popover>
@@ -276,16 +296,16 @@ export default function UpdateRecordDialog({
               />
               <FormField
                 control={form.control}
-                name="telephone"
+                name='telephone'
                 render={({ field }) => (
-                  <FormItem className="sm:col-span-6">
+                  <FormItem className='sm:col-span-6'>
                     <FormLabel>Telephone</FormLabel>
                     <FormControl>
                       <Input
-                        id="telephone"
+                        id='telephone'
                         {...field}
                         disabled={isPending}
-                        placeholder="optional"
+                        placeholder='optional'
                       ></Input>
                     </FormControl>
                     <FormMessage></FormMessage>
@@ -294,27 +314,27 @@ export default function UpdateRecordDialog({
               />
               <FormField
                 control={form.control}
-                name="gender"
+                name='gender'
                 render={({ field }) => (
-                  <FormItem className="sm:col-span-12 inline-flex space-x-5 space-y-0 my-2">
+                  <FormItem className='sm:col-span-12 inline-flex space-x-5 space-y-0 my-2'>
                     <FormLabel>Gender</FormLabel>
                     <FormControl>
                       <RadioGroup
                         onValueChange={field.onChange}
                         defaultValue={field.value}
-                        className="inline-flex space-x-2 space-y-0"
+                        className='inline-flex space-x-2 space-y-0'
                       >
-                        <FormItem className="inline-flex space-x-3 space-y-0">
+                        <FormItem className='inline-flex space-x-3 space-y-0'>
                           <FormControl>
-                            <RadioGroupItem value="MALE" />
+                            <RadioGroupItem value='MALE' />
                           </FormControl>
-                          <FormLabel className="font-normal">Male</FormLabel>
+                          <FormLabel className='font-normal'>Male</FormLabel>
                         </FormItem>
-                        <FormItem className="inline-flex space-x-3 space-y-0">
+                        <FormItem className='inline-flex space-x-3 space-y-0'>
                           <FormControl>
-                            <RadioGroupItem value="FEMALE" />
+                            <RadioGroupItem value='FEMALE' />
                           </FormControl>
-                          <FormLabel className="font-normal">Female</FormLabel>
+                          <FormLabel className='font-normal'>Female</FormLabel>
                         </FormItem>
                       </RadioGroup>
                     </FormControl>
@@ -324,9 +344,9 @@ export default function UpdateRecordDialog({
               />
               <FormField
                 control={form.control}
-                name="hispanic"
+                name='hispanic'
                 render={({ field }) => (
-                  <FormItem id="hispanic" className="sm:col-span-6">
+                  <FormItem id='hispanic' className='sm:col-span-6'>
                     <FormLabel>Hispanic</FormLabel>
                     <Select
                       {...field}
@@ -355,19 +375,19 @@ export default function UpdateRecordDialog({
               ></FormField>
               <FormField
                 control={form.control}
-                name="hispanicOther"
+                name='hispanicOther'
                 render={({ field }) => (
-                  <FormItem className="sm:col-span-6">
+                  <FormItem className='sm:col-span-6'>
                     <FormLabel>Other hispanic</FormLabel>
                     <FormControl>
                       <Input
-                        id="hispanicOther"
+                        id='hispanicOther'
                         {...field}
                         disabled={isPending || hispanicOtherDisabled}
                         placeholder={
-                          form.getValues("hispanic") == "OTHER"
-                            ? "required"
-                            : "skip"
+                          form.getValues('hispanic') == 'OTHER'
+                            ? 'required'
+                            : 'skip'
                         }
                       ></Input>
                     </FormControl>
@@ -377,9 +397,9 @@ export default function UpdateRecordDialog({
               />
               <FormField
                 control={form.control}
-                name="race"
+                name='race'
                 render={({ field }) => (
-                  <FormItem id="race" className="sm:col-span-6">
+                  <FormItem id='race' className='sm:col-span-6'>
                     <FormLabel>Race</FormLabel>
                     <Select
                       {...field}
@@ -408,20 +428,20 @@ export default function UpdateRecordDialog({
               ></FormField>
               <FormField
                 control={form.control}
-                name="raceOther"
-                disabled={form.getValues().race != "OTHER"}
+                name='raceOther'
+                disabled={form.getValues().race != 'OTHER'}
                 render={({ field }) => (
-                  <FormItem className="sm:col-span-6">
+                  <FormItem className='sm:col-span-6'>
                     <FormLabel>Other race</FormLabel>
                     <FormControl>
                       <Input
-                        id="raceOther"
+                        id='raceOther'
                         {...field}
                         disabled={isPending || raceOtherDisabled}
                         placeholder={
-                          form.getValues("race") == "OTHER"
-                            ? "required"
-                            : "skip"
+                          form.getValues('race') == 'OTHER'
+                            ? 'required'
+                            : 'skip'
                         }
                       ></Input>
                     </FormControl>
@@ -431,9 +451,9 @@ export default function UpdateRecordDialog({
               />
               <FormField
                 control={form.control}
-                name="otherStay"
+                name='otherStay'
                 render={({ field }) => (
-                  <FormItem id="otherStay" className="sm:col-span-12">
+                  <FormItem id='otherStay' className='sm:col-span-12'>
                     <FormLabel>Other stay</FormLabel>
                     <Select
                       {...field}
@@ -461,27 +481,27 @@ export default function UpdateRecordDialog({
             <FormError message={error} />
             <FormSuccess message={success} />
             <DialogFooter>
-              <div className="w-full flex justify-between col-span-12">
-                <DialogClose className="w-full flex mr-5">
+              <div className='w-full flex justify-between col-span-12'>
+                <DialogClose className='w-full flex mr-5'>
                   <Button
-                    variant="outline"
-                    name="cancel-password-update-button btn"
-                    type="reset"
-                    className="w-full"
+                    variant='outline'
+                    name='cancel-password-update-button btn'
+                    type='reset'
+                    className='w-full'
                     disabled={isPending}
                     onClick={() => {
                       form.reset();
                       setEditRecordDialogOpen(false);
                     }}
                   >
-                    {success ? "OK" : "Cancel"}
+                    {success ? 'OK' : 'Cancel'}
                   </Button>
                 </DialogClose>
                 <Button
-                  variant="secondary"
-                  name="password-update-button btn"
-                  type="submit"
-                  className="w-full flex ml-5"
+                  variant='secondary'
+                  name='password-update-button btn'
+                  type='submit'
+                  className='w-full flex ml-5'
                   disabled={isPending}
                 >
                   Update

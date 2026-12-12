@@ -18,29 +18,24 @@ export default function HouseholdCard({ authUser }: AddressCardProps) {
   const [lienholder, setLienholder] = useState<Lienholder | undefined>(undefined);
   const [isEditHouseholdOpen, setEditHouseholdOpen] = useState(false);
 
-  const getHousehold = () => {
-    setLoading(true);
-    getHouseholdByUserId(parseInt(authUser.id as string)).then((data) => {
-      setHousehold(data.household as Household);
-      if (data.household?.lienholderId) {
-        getLienholderById(data.household.lienholderId)
-          .then((data) => {
-            setLienholder(data.lienholder);
-          })
-          .finally(() => {
-            setLoading(false);
-          });
-      } else {
-        setLienholder(undefined);
-        setLoading(false);
-      }
-    });
-  };
-
   useEffect(() => {
-    console.log(`editHouseholdOpen = ${isEditHouseholdOpen}`);
-    if (!isEditHouseholdOpen) getHousehold();
-  }, [isEditHouseholdOpen]);
+    if (isEditHouseholdOpen) return;
+    let active = true;
+    async function refresh() {
+      const { household } = await getHouseholdByUserId(Number(authUser.id));
+      const lienholder = household?.lienholderId
+        ? (await getLienholderById(household.lienholderId)).lienholder
+        : undefined;
+      if (active) {
+        setHousehold(household ?? undefined);
+        setLienholder(lienholder ?? undefined);
+      }
+    }
+    refresh().finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, [isEditHouseholdOpen, authUser.id]);
 
   return (
     <>

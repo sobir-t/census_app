@@ -1,23 +1,41 @@
-# Census App for QA testing
+# Census App
 
-Thin is fullstack application for QA testers training. It has nothing to do with real Census project. Sole intention for this application is to facilitate QA testing for all 3 layers: UI, API, Database. When creating new demographic records please don't use any PII (Personal Identifiable Information) rathe please create records of unreal people. Good practice for QA environment when creating dummy data is to utilize `FAKE` word in first and last names and emails.
+Practice UI, REST API and PostgreSQL testing against the same household data. Use fictional people and addresses only. This local sandbox uses public development credentials and has no production deployment configuration.
 
-## Interview instructions
+## Start locally
 
-Please deploy application by following local deployment. Once deployed please read interview preparation instructions [here](my_support/interview_instructions.md).
+Install Docker with Compose v2 and start the Docker engine. Run these commands from a terminal.
 
-## Local deployment
+```sh
+git clone https://github.com/sobir-t/census_app.git
+cd census_app
+docker compose up --build -d
+docker compose ps
+```
 
-If you have this repository assigned as part of interview preparation then you should use local deployment instructions [here](my_support/local_deployment_instructions.md).
+The first build downloads dependencies. The app builds from this checkout and waits for PostgreSQL. On every start it runs `prisma db push --skip-generate` to synchronize the schema, without applying migration files. Use a disposable database. Check `docker compose logs app postgres` if startup fails. If a port is occupied, stop the conflicting local service before retrying.
 
-## Remote deployment
+| Service | Local address | Use |
+| --- | --- | --- |
+| App | http://localhost:3000 | Register and log in |
+| Health | http://localhost:3000/api/health | Expect HTTP 200 and `{"status":"ok"}` for application liveness |
+| Swagger UI | http://localhost:5051 | Try requests from [openapi.yaml](openapi.yaml) |
+| pgAdmin | http://localhost:5050 | Sign in with `admin@admin.com` and password `admin` |
+| PostgreSQL | localhost port 5432 | Connect from a desktop SQL client |
 
-If you are learning QA automation framework and would like to have this application on remote server within your home network then you can take advantage of exercising some linux, docker and development operations by using remote deployment instructions [here](my_support/remote_deployment_instructions.md).
+For PostgreSQL use database `census_app`, username `postgres` and password `postgres`. In pgAdmin register a server with hostname `postgres` because pgAdmin runs inside Compose. Services bind to the local loopback interface. Set AUTH_SECRET in your shell to override the development default.
 
-## License
+## Practice across three layers
 
-Licensed under the [MIT license](LICENSE.md).
+1. Register a unique address such as fake-user-001@example.com. Create a fictional household and a record with relationship SELF.
+2. In Swagger UI, send the same email and password to `POST /api/auth/token`. Copy the returned `accessToken` into **Authorize**. Check your identity with `GET /api/auth/whoami`.
+3. Retrieve records using `GET /api/record/relative/user?email=fake-user-001@example.com`. Compare the result with the UI and database using the [Prisma schema](prisma/schema.prisma).
+4. Edit a record and verify persistence after reloading. Repeat with a second account to test data isolation. Use distinct users for parallel tests.
 
-SwaggerUI is licensed under [Apache 2.0 license](https://github.com/swagger-api/swagger-ui/blob/master/LICENSE).
-SwaggerUI comes with an explicit [NOTICE](https://github.com/swagger-api/swagger-ui/blob/master/NOTICE) file
-containing additional legal notices and information.
+## Stop or reset
+
+Run `docker compose down` to stop services and keep data. **Running `docker compose down -v` permanently deletes this Compose project's PostgreSQL and pgAdmin volumes.** Use it only for a full practice reset. Start again with the command above and register new users.
+
+## Local checks
+
+With Node.js 22 and npm, run `npm ci`, `npx prisma generate`, `npm run lint`, `npm run typecheck` and `npm run build`. The [Dockerfile](Dockerfile) generates the Prisma client during the build.
